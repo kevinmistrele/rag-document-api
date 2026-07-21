@@ -25,7 +25,7 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-O índice fica em `data/index.json`. A implementação padrão usa embeddings locais determinísticos, adequada para desenvolvimento sem credenciais. Para geração com OpenAI, instale `pip install -e ".[llm]"` e defina `OPENAI_API_KEY`.
+No ambiente local, o projeto funciona sem credenciais: se os extras de produção não estiverem instalados, usa embeddings hash e índice JSON em `data/index.json`. O Docker instala `sentence-transformers` e ChromaDB, usando `all-MiniLM-L6-v2` e persistência em `/app/data`. Para geração com OpenAI, defina `OPENAI_API_KEY`.
 
 ## Docker
 
@@ -61,7 +61,7 @@ Retorna `answer` e uma lista `sources` com arquivo, página, trecho e score de r
 curl "http://localhost:8000/ask/stream?question=Qual%20%C3%A9%20o%20prazo%3F&top_k=5"
 ```
 
-Envia a resposta em partes de texto. Para uma integração que precisa de eventos estruturados, o endpoint pode ser adaptado para SSE.
+Envia a resposta em partes de texto. Com `OPENAI_API_KEY`, os chunks vêm diretamente do streaming da OpenAI; sem ela, o fallback extrativo também é enviado progressivamente.
 
 ### `GET /health`
 
@@ -71,7 +71,7 @@ Envia a resposta em partes de texto. Para uma integração que precisa de evento
 
 ## Decisões técnicas
 
-O chunking usa até 800 palavras com sobreposição de 120 para preservar contexto entre limites. O modo padrão usa vetores hash locais para manter o projeto pequeno e offline; em produção, substitua `embed` por `sentence-transformers`, uma API de embeddings ou pgvector. As fontes são construídas a partir do documento e da página associados a cada chunk recuperado. PDFs escaneados exigem uma etapa OCR, que não faz parte desta versão.
+O chunking usa até 800 palavras com sobreposição de 120 para preservar contexto entre limites. O backend de produção usa `sentence-transformers` com `all-MiniLM-L6-v2` e ChromaDB persistido. O backend hash/JSON permanece disponível como fallback para desenvolvimento offline (`VECTOR_BACKEND=json`). As fontes são construídas a partir do documento e da página associados a cada chunk recuperado. PDFs escaneados exigem uma etapa OCR, que não faz parte desta versão.
 
 ## Testes e qualidade
 

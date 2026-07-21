@@ -7,6 +7,8 @@ services:
       - rag-data:/app/data
     environment:
       RAG_DATA_DIR: /app/data
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-chroma}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
 volumes:

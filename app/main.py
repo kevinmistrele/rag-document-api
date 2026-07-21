@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 
-from app.generator import generate_answer, stream_text
+from app.generator import generate_answer, stream_answer
 from app.ingest import ingest_pdf
 from app.retriever import VectorStore
 from app.schemas import AskRequest, AskResponse, DocumentResponse, Source
@@ -63,5 +63,8 @@ def ask(request: AskRequest) -> AskResponse:
 
 @app.get("/ask/stream")
 def ask_stream(question: str, top_k: int = 5) -> StreamingResponse:
-    response = answer(AskRequest(question=question, top_k=top_k))
-    return StreamingResponse(stream_text(response.answer), media_type="text/plain; charset=utf-8")
+    request = AskRequest(question=question, top_k=top_k)
+    matches = STORE.search(request.question, request.top_k)
+    return StreamingResponse(
+        stream_answer(request.question, matches), media_type="text/plain; charset=utf-8"
+    )

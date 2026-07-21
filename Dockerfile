@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml .
-RUN pip install --no-cache-dir .[llm]
+RUN pip install --no-cache-dir .[llm,production]
 COPY app ./app
 RUN mkdir -p /app/data
 EXPOSE 8000
